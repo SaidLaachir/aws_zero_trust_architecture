@@ -1,0 +1,59 @@
+import { Link } from "react-router-dom";
+import ArticleMeta from "../ArticleMeta";
+import ArticleTags from "../ArticleTags";
+import FavButton from "../FavButton";
+
+function ArticlesPreview({ articles, loading, updateArticles }) {
+  const handleFav = (article) => {
+    const items = [...articles];
+
+    const updatedArticles = items.map((item) =>
+      item.slug === article.slug ? { ...item, ...article } : item,
+    );
+
+    updateArticles((prev) => ({ ...prev, articles: updatedArticles }));
+  };
+
+  return articles?.length > 0 ? (
+    articles.map((article) => (
+      <div className="article-preview" key={article.slug}>
+        <ArticleMeta author={article.author} createdAt={article.createdAt}>
+          <FavButton
+            favorited={article.favorited}
+            favoritesCount={article.favoritesCount}
+            handler={handleFav}
+            right
+            slug={article.slug}
+          />
+        </ArticleMeta>
+
+        <Link
+          to={`/article/${article.slug}`}
+          state={article}
+          className="preview-link"
+        >
+          <h1>{article.title}</h1>
+
+          <p>{article.description}</p>
+
+          <span>
+            <i className="ion-document-text"></i>{" "}
+            Consulter la publication
+          </span>
+
+          <ArticleTags tagList={article.tagList} />
+        </Link>
+      </div>
+    ))
+  ) : loading ? (
+    <div className="article-preview">
+      Chargement des publications...
+    </div>
+  ) : (
+    <div className="article-preview">
+      Aucune publication disponible.
+    </div>
+  );
+}
+
+export default ArticlesPreview;
